@@ -1,0 +1,37 @@
+# Identidad de Willakuy: tinta de bosque sobre papel claro, Atkinson Hyperlegible (lectura en campo)
+# y Bricolage Grotesque para títulos. Fuentes servidas desde app/static (licencia OFL).
+[server]
+runOnSave = true
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1B5E20"
+backgroundColor = "#F7F9F6"
+secondaryBackgroundColor = "#EAF1E7"
+textColor = "#132A1C"
+font = "Atkinson Hyperlegible, sans-serif"
+headingFont = "Bricolage Grotesque, sans-serif"
+codeFont = "Atkinson Hyperlegible, sans-serif"
+baseRadius = "10px"
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible"
+url = "app/static/fonts/atkinson-hyperlegible-400-latin.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible"
+url = "app/static/fonts/atkinson-hyperlegible-700-latin.woff2"
+weight = 700
+
+[[theme.fontFaces]]
+family = "Bricolage Grotesque"
+url = "app/static/fonts/bricolage-grotesque-latin.woff2"
+weight = "200 800"
