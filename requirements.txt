@@ -1,6 +1,10 @@
+# Para desplegar sin GPU: pip install torch --index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://download.pytorch.org/whl/cpu
 numpy>=1.24
 pandas>=2.0
 matplotlib>=3.7
 requests>=2.31
 torch>=2.1
+lightgbm>=4.0
+streamlit>=1.40
 jupyter>=1.0

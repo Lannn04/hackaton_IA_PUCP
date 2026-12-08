@@ -18,3 +18,12 @@ venv/
 # Claves y entorno
 .env
 kaggle.json
+
+# Archivos del producto que sí se suben (relieve y coordenadas, respaldo del GFS)
+!app/recursos/*.npz
+!train/submission.csv
+
+# Configuración local del editor/agente y documentos de trabajo del equipo
+.claude/
+Especificacion_Tecnica_Polylepis_IA_PUCP.pdf
+informe_t_cnico_de_integraci_n_geoespacial_mvp.md
