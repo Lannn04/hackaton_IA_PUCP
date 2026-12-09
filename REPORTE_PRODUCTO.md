@@ -1,7 +1,7 @@
 # Reporte del producto · Willakuy
 
 **Integrantes:** Alina Fernanda Castañeda Ramos, Gimena Anyeline Tenipuclla Flores
-**Producto:** [link a la app desplegada] · o en local, ver [README](README.md)
+**Producto:** [https://willakuy.streamlit.app](https://willakuy.streamlit.app) · o en local, ver [README](README.md)
 **Video pitch:** [https://youtu.be/rQsfbaTOXf0](https://youtu.be/rQsfbaTOXf0)
 
 ---
