@@ -13,7 +13,7 @@ Willakuy («avisar», en quechua) convierte el pronóstico global GFS de ~27 km 
 |---|---|
 | **Producto** | [link a la app desplegada] · o en local, ver abajo |
 | **Video pitch (≤ 5 min)** | [link al video] |
-| **Score Kaggle (público)** | [0.48x] |
+| **Score Kaggle (público)** | 0.48542 |
 | **Equipo** | Alina Fernanda Castañeda Ramos · Gimena Anyeline Tenipuclla Flores |
 
 **Usuarios:** guardaparques del SERNANP y equipos de restauración de queñuales. Más detalle en [REPORTE_PRODUCTO.md](REPORTE_PRODUCTO.md).
@@ -51,7 +51,7 @@ Un ensamble entrenado **solo con la data oficial** de la competencia (`train.npz
 1. **U-Net** con el relieve (altura, pendientes, crestas y fondos de valle, coordenadas), la hora del día y una ventana centrada de 7 horas del GFS (t−3 … t+3), con pesos por mes para parecerse a la temporada del test. Promedio de 5 semillas.
 2. **Análogos:** regresión kernel ridge (aproximación de Nyström) que busca situaciones del GFS parecidas en el entrenamiento.
 3. **LightGBM por celda** con el GFS interpolado, variables físicas (vapor de agua, temperatura corregida por altura, viento contra la pendiente), la climatología de la celda, el relieve y la hora, más un ancla física.
-4. **Mezcla** con pesos por variable elegidos en validación y un **prior de bajo rango**: la predicción se proyecta sobre los K patrones principales (EOF) de las anomalías reales de WRF, idea tomada de *GRASP: Manifold-Aware Structural Guidance for Generative Atmospheric Super-Resolution* (KDD 2026).
+4. **Mezcla** con pesos por variable elegidos en validación.
 
 **Validación:** corte temporal, del 16 al 30 de junio de 2024 (nunca un split aleatorio). Métrica oficial: 1 − media(RMSE / RMSE de la climatología).
 
@@ -60,8 +60,7 @@ Un ensamble entrenado **solo con la data oficial** de la competencia (`train.npz
 | U-Net (ventana centrada, pesos por mes) | 0.3508 |
 | Análogos | 0.3423 |
 | LightGBM | 0.2868 |
-| Mezcla sin proyección | 0.3766 |
-| **Mezcla con proyección (K = 200)** | **0.3799** |
+| **Mezcla (modelo final)** | **0.3766** |
 
 El modelo final se reentrena con todos los datos y se guarda en `models/modelo.pt`. **La app carga esos mismos pesos** (`app/modelo.py`, clase `Ensamble`).
 
@@ -75,7 +74,7 @@ kaggle competitions download -c hackathon-ia-pucp-2026
 unzip hackathon-ia-pucp-2026.zip -d data/
 ```
 
-Las versiones anteriores (`submission_notebook_v3/v4/v5.ipynb`) quedan como historial de experimentos.
+**Experimento v5 (`submission_notebook_v5.ipynb`):** probamos un prior de bajo rango, que proyecta la predicción sobre los K patrones principales (EOF) de las anomalías reales de WRF, idea tomada de *GRASP: Manifold-Aware Structural Guidance for Generative Atmospheric Super-Resolution* (KDD 2026). Mejoró la validación de 0.3766 a 0.3799 (K = 200), pero en el leaderboard público dio 0.48417 frente a 0.48542, así que el modelo final es el de `submission_notebook.ipynb` (v3). `app/modelo.py` admite ambos pesos. `submission_notebook_v4.ipynb` (10 semillas) queda como historial.
 
 ---
 
