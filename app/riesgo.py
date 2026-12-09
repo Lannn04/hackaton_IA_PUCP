@@ -28,6 +28,9 @@ HA_CELDA = 900                 # una celda de 3 km x 3 km
 
 FUEGO_ALTO, FUEGO_MEDIO = 50.0, 30.0
 PLANTAR_TMIN, PLANTAR_RH, PLANTAR_VIENTO = -2.0, 70.0, 7.0
+# Lluvia acumulada en 24 h (mm) sobre laderas: deslizamientos que arrastran suelo y árboles.
+# La lluvia NO sale de nuestro modelo: es el GFS de Open-Meteo (complemento externo). Umbrales orientativos.
+LLUVIA_MEDIA, LLUVIA_ALTA = 15.0, 25.0
 LADERA_GRADOS = 10.0           # pendiente media a 3 km (subestima la local): 10° ya es ladera marcada
 NIVEL = {0: "Bajo", 1: "Medio", 2: "Alto"}
 DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
@@ -196,19 +199,29 @@ def evaluar(Y, X_gfs, times, static, lluvias=None):
         plan = ventanas_plantar(horas, tmin_h, rh_h, v_h)
         aptos = [fmt_dia(pd.Timestamp(d)) for d in plan.index[plan["apto"]]]
         ll = None if lluvias is None else lluvias.get(nombre)
+        pend = float(pendiente_grados(static)[ii, jj].max())
+        if ll is None:
+            lluvia24, laderas = None, "Sin dato"
+        else:
+            lluvia24 = float(np.convolve(ll, np.ones(24), "valid").max() if len(ll) >= 24 else np.sum(ll))
+            empinada = pend >= LADERA_GRADOS
+            laderas = ("Alto" if lluvia24 >= LLUVIA_ALTA and empinada else
+                       "Medio" if lluvia24 >= LLUVIA_ALTA or (lluvia24 >= LLUVIA_MEDIA and empinada) else "Bajo")
         # Lo que diría el GFS sin el modelo: la celda de 27 km del centro de la quebrada
         xg = X_gfs[:, gi(lat), gj(lon)]
         f_gfs = fosberg(xg[:, 1], xg[:, 0], np.hypot(xg[:, 2], xg[:, 3])).max()
         filas.append({
             "Quebrada": nombre, "Celdas de hábitat": len(cel), "Hectáreas (aprox.)": len(cel) * HA_CELDA,
             "Altura media (m)": int(static["dem"][ii, jj].mean()),
-            "Prioridad": 3 * n_fuego + horas_fuego / 24 + f.max() / 100,
+            "Prioridad": 3 * n_fuego + 2.5 * {"Alto": 2, "Medio": 1}.get(laderas, 0) + horas_fuego / 24 + f.max() / 100,
             "Incendio": NIVEL[n_fuego], "Índice máx.": round(float(f.max()), 0), "Hora más crítica": horas[k],
             "Horas en riesgo": horas_fuego, "Índice GFS sin modelo": round(float(f_gfs), 0),
             "Humedad mín. (%)": round(float(rh_h.min()), 0), "Viento máx. (m/s)": round(float(v_h.max()), 1),
             "T mín. (°C)": round(float(tmin_h.min()), 1),
             "Días para plantar": ", ".join(aptos) if aptos else "ninguno",
             "Lluvia total (mm)": None if ll is None else round(float(np.sum(ll)), 1),
+            "Lluvia máx. 24 h (mm)": None if lluvia24 is None else round(lluvia24, 1),
+            "Pendiente máx. (°)": round(pend, 0), "Laderas": laderas,
         })
         series[nombre] = pd.DataFrame({"Hora (Lima)": horas, "Índice de incendio": f, "T mín. (°C)": tmin_h,
                                        "Humedad (%)": rh_h, "Viento máx. (m/s)": v_h,
@@ -217,21 +230,45 @@ def evaluar(Y, X_gfs, times, static, lluvias=None):
     return df, series, ffwi
 
 
-def mensaje(fila):
-    """Aviso corto para el equipo de guardaparques y las comunidades vecinas."""
-    p = [f"*Parque Nacional Huascarán · Quebrada {fila['Quebrada']}*"]
+def accion(fila):
+    """La acción prioritaria para la quebrada, en una línea."""
     if fila["Incendio"] == "Alto":
-        p.append(f"🔥 Riesgo ALTO de incendio: índice {fila['Índice máx.']:.0f}/100, el punto más crítico el "
-                 f"{fmt_hora(fila['Hora más crítica'])} (humedad hasta {fila['Humedad mín. (%)']:.0f} %, viento "
-                 f"{fila['Viento máx. (m/s)'] * 3.6:.0f} km/h). Reforzar patrullaje y evitar cualquier quema de pastos.")
-    elif fila["Incendio"] == "Medio":
-        p.append(f"🟠 Riesgo moderado de incendio ({fila['Horas en riesgo']} horas). "
-                 f"Pico el {fmt_hora(fila['Hora más crítica'])}. No realizar quemas.")
-    else:
-        p.append("🟢 Riesgo de incendio bajo en este periodo.")
+        return "Reforzar el patrullaje y prohibir quemas de pastos."
+    if fila.get("Laderas") == "Alto":
+        return ("Lluvia fuerte en ladera: antes de la lluvia, limpiar zanjas de infiltración y reforzar barreras "
+                "alrededor de los plantones; evitar el ingreso a la quebrada.")
+    if fila["Incendio"] == "Medio":
+        return "No realizar quemas y vigilar la quebrada en el pico de riesgo."
+    if fila.get("Laderas") == "Medio":
+        return "Revisar zanjas de infiltración, terrazas y barreras de los plantones antes de la lluvia."
+    if fila["T mín. (°C)"] < 0:
+        return "Proteger los plantones de la helada durante la noche."
     if fila["Días para plantar"] != "ninguno":
-        p.append(f"🌱 Días aptos para plantar queñuales: {fila['Días para plantar']}.")
-    else:
-        p.append(f"⛔ Sin días aptos para plantar (helada hasta {fila['T mín. (°C)']} °C, poca humedad o viento).")
-    p.append("_Pronóstico local a 3 km · Willakuy_")
+        return "Programar la plantación en los días aptos."
+    return "Sin acciones urgentes; mantener la vigilancia habitual."
+
+
+def lineas(fila):
+    """Los cuatro datos del aviso: (tema, valor)."""
+    pico = fila["Hora más crítica"]
+    tmin = fila["T mín. (°C)"]
+    return [
+        ("Incendio", f"riesgo {fila['Incendio'].lower()}, índice máximo {fila['Índice máx.']:.0f}/100 "
+                     f"({fmt_dia(pico)}, {pico.hour}:00)"),
+        ("Helada", f"mínima {tmin:.1f} °C, " + ("riesgo para plantones" if tmin < 0 else "sin helada")),
+        ("Humedad y viento", f"humedad mínima {fila['Humedad mín. (%)']:.0f} %, viento máximo "
+                             f"{fila['Viento máx. (m/s)'] * 3.6:.0f} km/h"),
+        ("Lluvia y laderas", "sin dato de lluvia" if fila.get("Laderas", "Sin dato") == "Sin dato" else
+                             f"riesgo {fila['Laderas'].lower()}, hasta {fila['Lluvia máx. 24 h (mm)']:.0f} mm en 24 h "
+                             f"sobre pendientes de {fila['Pendiente máx. (°)']:.0f}°"),
+        ("Plantación", f"días aptos {fila['Días para plantar']}" if fila["Días para plantar"] != "ninguno"
+                       else "sin días aptos en el periodo")]
+
+
+def mensaje(fila, periodo=""):
+    """Aviso en texto plano, sin emojis, para radio, WhatsApp o correo."""
+    p = ["AVISO WILLAKUY · Parque Nacional Huascarán",
+         f"Quebrada {fila['Quebrada']}" + (f" · {periodo}" if periodo else ""), ""]
+    p += [f"{tema}: {valor}." for tema, valor in lineas(fila)]
+    p += ["", f"Acción: {accion(fila)}", "Pronóstico a 3 km (GFS + modelo de IA). Umbrales orientativos."]
     return "\n".join(p)

@@ -245,6 +245,22 @@ def recortar(Y):
     return Y
 
 
+def base_bajo_rango(A, K):
+    """A: anomalías normalizadas (N,70,35,4). Devuelve la media y los K patrones principales (EOF)."""
+    A = torch.as_tensor(A).float().reshape(len(A), -1)
+    mu = A.mean(0)
+    _, _, Vh = torch.linalg.svd(A - mu, full_matrices=False)
+    return {"mu": mu, "V": Vh[:K].contiguous()}
+
+
+def proyectar(a, base):
+    """Proyecta anomalías (N,70,35,4) sobre la base de bajo rango; sin base o sin pieza, las deja igual."""
+    if a is None or base is None:
+        return a
+    f = a.reshape(len(a), -1) - base["mu"]
+    return ((f @ base["V"].T) @ base["V"] + base["mu"]).reshape(a.shape)
+
+
 def _pesos_desde(mezcla):
     """Formato nuevo: (3,4) pesos por pieza y variable. Formato v2: 4 pesos de la U-Net frente a análogos."""
     m = torch.as_tensor(mezcla, dtype=torch.float32)
@@ -255,8 +271,12 @@ def _pesos_desde(mezcla):
 
 class Ensamble:
     def __init__(self, stats, modelos=(), sel_cnn=None, analogos=None, mezcla=(1.0, 1.0, 1.0, 1.0),
-                 ancho=48, offsets=OFFSETS, device="cpu", gbm=None, static=None, gbm_ancla=False):
+                 ancho=48, offsets=OFFSETS, device="cpu", gbm=None, static=None, gbm_ancla=False, proyeccion=None):
         self.device = device
+        # Prior de bajo rango (idea de GRASP, KDD '26): cada pieza se proyecta sobre los K patrones
+        # principales de las anomalías WRF de entrenamiento, que guardan la correlación entre variables y píxeles.
+        self.proyeccion = None if proyeccion is None else {
+            k: torch.as_tensor(v).float().to(device) for k, v in proyeccion.items()}
         self.offsets = tuple(int(o) for o in offsets)
         self.sel_cnn = list(sel_cnn) if sel_cnn is not None else list(range(len(self.offsets)))
         self.ancho = ancho
@@ -310,7 +330,7 @@ class Ensamble:
                              for i in range(0, len(x), lote)])
         ana = anomalias_analogos(self.analogos, x.reshape(len(x), -1)) if self.analogos else None
         gbm = self._anom_gbm(W, horas, x) if self.gbm else None
-        return cnn, ana, gbm
+        return tuple(proyectar(p, self.proyeccion) for p in (cnn, ana, gbm))
 
     def mezclar(self, *piezas):
         """Promedio ponderado por variable de las piezas disponibles."""
@@ -341,6 +361,8 @@ class Ensamble:
                     "stats": {k: v.cpu() for k, v in self.stats.items()},
                     "modelos": [{k: v.cpu() for k, v in m.state_dict().items()} for m in self.modelos],
                     "analogos": a, "mezcla": self.pesos.cpu().tolist(), "gbm": self.gbm_txt, "gbm_ancla": self.gbm_ancla,
+                    "proyeccion": None if self.proyeccion is None else {
+                        "mu": self.proyeccion["mu"].cpu(), "V": self.proyeccion["V"].cpu()},
                     "static": None if self.static is None else {k: torch.tensor(v) for k, v in self.static.items()}},
                    ruta)
 
@@ -359,4 +381,4 @@ class Ensamble:
         static = ck.get("static")
         return Ensamble(ck["stats"], modelos, ck["sel_cnn"], a, ck["mezcla"], ck["ancho"], ck["offsets"], device,
                         gbm=ck.get("gbm"), static=None if static is None else {k: v.numpy() for k, v in static.items()},
-                        gbm_ancla=ck.get("gbm_ancla", False))
+                        gbm_ancla=ck.get("gbm_ancla", False), proyeccion=ck.get("proyeccion"))

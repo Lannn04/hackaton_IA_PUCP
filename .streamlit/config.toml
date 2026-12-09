@@ -17,7 +17,7 @@ backgroundColor = "#F7F9F6"
 secondaryBackgroundColor = "#EAF1E7"
 textColor = "#132A1C"
 font = "Atkinson Hyperlegible, sans-serif"
-headingFont = "Bricolage Grotesque, sans-serif"
+headingFont = "Helvetica Neue, Helvetica, Arial, sans-serif"
 codeFont = "Atkinson Hyperlegible, sans-serif"
 baseRadius = "10px"
 
@@ -35,3 +35,11 @@ weight = 700
 family = "Bricolage Grotesque"
 url = "app/static/fonts/bricolage-grotesque-latin.woff2"
 weight = "200 800"
+
+# Barra lateral en el verde oscuro de la marca, con texto claro para contraste (AA)
+[theme.sidebar]
+backgroundColor = "#1B5E20"
+secondaryBackgroundColor = "#24702A"
+textColor = "#F7F9F6"
+primaryColor = "#CDE7C9"
+borderColor = "#4E8C53"
