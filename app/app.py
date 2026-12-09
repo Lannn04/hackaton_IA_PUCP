@@ -608,7 +608,8 @@ with st.sidebar:
     st.markdown("<div class='wk-marca'>Willakuy<span>Alerta para los queñuales del Huascarán</span></div>",
                 unsafe_allow_html=True)
     st.markdown("<p class='wk-side-h'>Escenario</p>", unsafe_allow_html=True)
-    modo = st.radio("Qué pronóstico ver", ["Pronóstico actual", "Temporada seca 2024 (demo)"], index=0,
+    modo = st.radio("Qué pronóstico ver", ["Pronóstico actual", "Temporada seca 2024 (demo)"],
+                    index=1 if st.query_params.get("demo") == "1" else 0,   # enlace directo: ?demo=1
                     captions=["GFS de hoy, hora de Lima", "Julio de 2024, cuando el riesgo es mayor"])
     if modo != "Pronóstico actual":
         desde = st.date_input("Desde", date(2024, 7, 20), format="DD/MM/YYYY")
@@ -754,6 +755,10 @@ with izq:
     capa = st.segmented_control("Qué muestra el mapa", list(CAPAS), default="Incendio",
                                 format_func=lambda c: f"{CAPAS[c][5]} {c}") or "Incendio"
     # Al tocar una quebrada: se acerca el mapa, aparece su ficha con imagen y queda elegida para el aviso
+    # enlace directo a una quebrada (?quebrada=Cojup): se aplica una sola vez por sesión
+    q_url = st.query_params.get("quebrada")
+    if q_url in nivel_de and not st.session_state.get("_q_url_usada"):
+        st.session_state.update(_q_url_usada=True, zoom_q=q_url, **{CLAVE_Q: q_url})
     sel = st.session_state.get("mapa_clic") or {}
     objs = [o for lista in ((sel.get("selection") or {}).get("objects") or {}).values() for o in lista]
     clic = next((o["nombre"] for o in objs if o.get("nombre") in nivel_de), None)
