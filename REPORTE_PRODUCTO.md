@@ -20,7 +20,7 @@ Validamos con un **corte temporal** (16–30 de junio de 2024), nunca con un spl
 | | |
 |---|---|
 | Arquitectura | Ensamble U-Net (5 semillas) + análogos (kernel ridge) + LightGBM por celda |
-| Parámetros / tamaño de los pesos | `models/modelo.pt`, 44 MB (pesos y estadísticas, sin estado del optimizador) |
+| Parámetros / tamaño de los pesos | `models/modelo.pt`, 82 MB (pesos y estadísticas, sin estado del optimizador) |
 | Score en el leaderboard público | **0.48542** (v3, modelo final) · 0.48417 (v5, experimento) |
 | Score en tu validación local | 0.3766 (U-Net 0.3508 · análogos 0.3423 · LightGBM 0.2868) |
 | Tiempo de inferencia (24 horas de pronóstico) y hardware | Pocos segundos en CPU; la primera carga de la app tarda ~30 s porque incluye la descarga del GFS |

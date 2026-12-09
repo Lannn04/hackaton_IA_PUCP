@@ -66,7 +66,7 @@ El modelo final se reentrena con todos los datos y se guarda en `models/modelo.p
 
 ### Reproducir la submission
 
-`train/submission_notebook.ipynb` corre de principio a fin, en Kaggle con GPU (T4 o P100), en unos 45 a 60 minutos. Descarga la data de la competencia en `data/`, fija las semillas, valida, entrena el modelo final y genera `submission.csv` y `models/modelo.pt`. Las salidas quedan guardadas en el notebook.
+`train/submission_notebook.ipynb` corre de principio a fin, en Kaggle con GPU (T4 o P100), en unos 45 a 60 minutos. Descarga la data de la competencia en `data/`, fija las semillas, valida, entrena el modelo final y genera `submission.csv` y `models/modelo.pt`. La corrida con sus salidas está en Kaggle: [link a la versión v3 del notebook].
 
 ```bash
 pip install kaggle
@@ -74,7 +74,7 @@ kaggle competitions download -c hackathon-ia-pucp-2026
 unzip hackathon-ia-pucp-2026.zip -d data/
 ```
 
-**Experimento v5 (`submission_notebook_v5.ipynb`):** probamos un prior de bajo rango, que proyecta la predicción sobre los K patrones principales (EOF) de las anomalías reales de WRF, idea tomada de *GRASP: Manifold-Aware Structural Guidance for Generative Atmospheric Super-Resolution* (KDD 2026). Mejoró la validación de 0.3766 a 0.3799 (K = 200), pero en el leaderboard público dio 0.48417 frente a 0.48542, así que el modelo final es el de `submission_notebook.ipynb` (v3). `app/modelo.py` admite ambos pesos. `submission_notebook_v4.ipynb` (10 semillas) queda como historial.
+**Experimento v5:** probamos un prior de bajo rango, que proyecta la predicción sobre los K patrones principales (EOF) de las anomalías reales de WRF, idea tomada de *GRASP: Manifold-Aware Structural Guidance for Generative Atmospheric Super-Resolution* (KDD 2026). Mejoró la validación de 0.3766 a 0.3799 (K = 200), pero en el leaderboard público dio 0.48417 frente a 0.48542, así que el modelo final es el de `submission_notebook.ipynb` (v3).
 
 ---
 
