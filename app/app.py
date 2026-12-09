@@ -31,7 +31,8 @@ import riesgo  # noqa: E402
 STATIC = APP / "recursos" / "static.npz"
 CACHE = APP / "gfs_cache.npz"
 RESPALDO = APP / "recursos" / "gfs_respaldo.npz"     # última descarga buena, por si Open-Meteo falla
-FOTO_PORTADA = "app/static/img/huascaran_norte.jpg"   # servida por Streamlit (enableStaticServing)
+FOTO_PORTADA = "app/static/img/huascaran_norte.jpg"
+VIDEO_PORTADA = "app/static/video/portada.mp4"        # fondo de la portada, sin sonido y en bucle   # servida por Streamlit (enableStaticServing)
 FOTO_QUENUAL = APP / "static" / "img" / "quenual_llanganuco.jpg"
 # Video de presentación (≤ 5 min). Recomendado: YouTube "no listado". Se puede fijar con la variable de entorno
 # WILLAKUY_VIDEO o en .streamlit/secrets.toml (VIDEO_URL = "https://youtu.be/...").
@@ -72,8 +73,8 @@ st.markdown(f"""
 .wk-ic {{flex:none; vertical-align:-4px;}}
 /* Portada a sangre: foto del Huascarán, titular grande en tinta sobre la neblina y botón para ver el video */
 .st-key-wk_portada {{position:relative; gap:0;}}
-.wk-hero {{position:relative; isolation:isolate; border-radius:20px; overflow:hidden; color:#fff; min-height:400px;
-          padding:40px 44px 112px; display:flex; flex-direction:column; justify-content:flex-end; gap:16px; background:#0F1F15;}}
+.wk-hero {{position:relative; isolation:isolate; border-radius:20px; overflow:hidden; color:#fff; min-height:min(78vh, 680px);
+          padding:48px 6% 40px; display:flex; flex-direction:column; justify-content:flex-end; gap:16px; background:#0F1F15;}}
 .wk-hero::before {{content:''; position:absolute; inset:0; z-index:-2; background:url('{FOTO_PORTADA}') center 38% / cover no-repeat;
                   animation:wk-acerca 2.4s cubic-bezier(.2,.7,.2,1) both;}}
 .wk-hero::after {{content:''; position:absolute; inset:0; z-index:-1;
@@ -95,10 +96,29 @@ st.markdown(f"""
 .wk-vivo {{position:relative; width:8px; height:8px; border-radius:50%; background:#4ADE80; flex:none;}}
 .wk-vivo::after {{content:''; position:absolute; inset:0; border-radius:50%; background:#4ADE80;
                  animation:wk-latido 2s cubic-bezier(0,0,.2,1) infinite;}}
-.wk-hero > * {{animation:wk-sube .7s cubic-bezier(.2,.7,.2,1) both;}}
+.wk-hero-vid {{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2;}}
+.wk-check {{color:#FACC15; font-weight:800;}}
+.wk-hero p.wk-ceja {{color:#D1D5DB; font-size:.85rem; font-weight:600; max-width:none;}}
+.wk-hero h1 {{max-width:20ch;}}
+.wk-cta {{display:flex; flex-wrap:wrap; align-items:center; gap:14px; min-height:52px; padding-left:226px; margin-top:10px;}}
+.wk-btn {{display:inline-flex; align-items:center; min-height:52px; padding:0 24px; border-radius:999px; font-weight:600;
+         font-size:.95rem; text-decoration:none !important; border:1px solid transparent; backdrop-filter:blur(6px);
+         transition:transform .2s ease, background .2s ease;}}
+.wk-btn:hover {{transform:translateY(-1px);}}
+.wk-btn:focus-visible {{outline:3px solid {AMBAR}; outline-offset:3px;}}
+.wk-btn-verde {{background:rgba(16,42,34,.65); border-color:#10B981; color:#6EE7B7 !important;}}
+.wk-btn-verde:hover {{background:rgba(16,185,129,.2);}}
+.wk-btn-vidrio {{background:rgba(51,65,85,.55); border-color:rgba(148,163,184,.25); color:#E2E8F0 !important;}}
+.wk-btn-vidrio:hover {{background:rgba(71,85,105,.7);}}
+.wk-hero p.wk-vivo-txt {{display:flex; align-items:center; gap:10px; font-size:.8rem; color:#94A3B8; margin-top:18px; max-width:none;}}
+#wk-mapa, #wk-como {{scroll-margin-top:70px;}}
+.wk-pie {{margin:2.5rem 0 0 0; padding-top:14px; border-top:1px solid rgba(19,42,28,.14); font-size:.8rem; color:{TINTA_2};
+         display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 20px;}}
+.wk-pie b {{color:{TINTA};}}
+.wk-hero > *:not(video) {{animation:wk-sube .7s cubic-bezier(.2,.7,.2,1) both;}}
 .wk-hero > :nth-child(2) {{animation-delay:.08s;}} .wk-hero > :nth-child(3) {{animation-delay:.16s;}}
 .wk-hero > :nth-child(4) {{animation-delay:.24s;}} .wk-hero > :nth-child(5) {{animation-delay:.32s;}}
-.st-key-ver_video {{position:absolute; left:44px; bottom:34px; width:auto !important; z-index:2;
+.st-key-ver_video {{position:absolute; left:6%; bottom:78px; width:auto !important; z-index:2;
                    animation:wk-sube .7s .4s cubic-bezier(.2,.7,.2,1) both;}}
 .st-key-ver_video button {{border-radius:999px; min-height:52px; padding:0 22px 0 6px !important; gap:12px;
                           background:#fff; border:none; color:{TINTA}; font-weight:700; font-size:1rem;
@@ -148,14 +168,15 @@ st.markdown(f"""
 @keyframes wk-acerca {{from {{transform:scale(1.08);}} to {{transform:scale(1);}}}}
 @keyframes wk-latido {{75%, 100% {{transform:scale(2.6); opacity:0;}}}}
 @media (max-width: 640px) {{
-  .wk-hero {{min-height:460px; padding:28px 22px 100px;}}
+  .wk-hero {{min-height:560px; padding:28px 22px 96px;}}
+  .wk-cta {{padding-left:0;}}
   .wk-hero::after {{background:linear-gradient(0deg, rgba(10,22,15,.94) 0%, rgba(10,22,15,.8) 60%, rgba(10,22,15,.35) 100%);}}
-  .st-key-ver_video {{left:22px; bottom:22px;}}
+  .st-key-ver_video {{left:22px; bottom:24px;}}
   .wk-kpis {{grid-template-columns:1fr 1fr;}}
   .wk-kpi:nth-child(odd) {{padding-left:0; box-shadow:none;}}
 }}
 @media (prefers-reduced-motion: reduce) {{
-  .wk-hero::before, .wk-hero > *, .st-key-ver_video, .wk-fuentes, .wk-kpi, .wk-estado-tit, .wk-vivo::after {{animation:none !important;}}
+  .wk-hero::before, .wk-hero > *, .st-key-ver_video, .wk-btn, .wk-fuentes, .wk-kpi, .wk-estado-tit, .wk-vivo::after {{animation:none !important;}}
   .st-key-ver_video button {{transition:none;}}
 }}
 .wk-estado {{margin:0;}}
@@ -246,8 +267,8 @@ def ayuda(texto):
             f"<span class='wk-tip' role='tooltip'>{texto}</span></span>")
 
 
-def titulo(texto, ayuda_=None, ceja=None):
-    st.markdown((f"<p class='wk-eyebrow'>{ceja}</p>" if ceja else "") +
+def titulo(texto, ayuda_=None, ceja=None, ancla=None):
+    st.markdown((f"<span id='{ancla}'></span>" if ancla else "") + (f"<p class='wk-eyebrow'>{ceja}</p>" if ceja else "") +
                 f"<p class='wk-h' role='heading' aria-level='2'>{texto}{ayuda(ayuda_) if ayuda_ else ''}</p>",
                 unsafe_allow_html=True)
 
@@ -624,14 +645,18 @@ def ver_video():
 
 with st.container(key="wk_portada"):
     st.markdown(
-        f"<header class='wk-hero'><p class='wk-ceja'>{icono('ok', 16)}Pronóstico del GFS llevado a 3 km con inteligencia artificial</p>"
-        f"<h1>Willakuy,<span class='wk-sub'>alerta para los queñuales</span></h1>"
-        f"<p>Incendio, helada, sequedad y lluvia en laderas para los bosques de queñual del Huascarán: dónde patrullar "
-        f"y cuándo plantar.</p>"
-        f"<div class='wk-badges'><span class='wk-badge'>GFS 27 km → IA 3 km</span>"
-        f"<span class='wk-badge'>{'' if demo else '<span class=wk-vivo></span>'}"
-        f"{'Demo · temporada seca 2024' if demo else 'Pronóstico de hoy'}</span>"
-        f"<span class='wk-badge'>willakuy: «avisar», en quechua</span></div></header>",
+        f"<header class='wk-hero'>"
+        f"<video class='wk-hero-vid' src='{VIDEO_PORTADA}' poster='{FOTO_PORTADA}' autoplay muted loop playsinline "
+        f"aria-hidden='true'></video>"
+        f"<p class='wk-ceja'><span class='wk-check'>✓</span>Downscaling con IA (27 km → 3 km) · Parque Nacional Huascarán</p>"
+        f"<h1>Alerta temprana e IA<span class='wk-sub'>para los queñuales</span></h1>"
+        f"<p>Llevamos el pronóstico global a escala de quebrada (3 km) y lo cruzamos con el relieve, las pendientes y el "
+        f"hábitat de <em>Polylepis</em> para avisar a tiempo de incendios, heladas y lluvia intensa en laderas.</p>"
+        f"<div class='wk-cta'><a class='wk-btn wk-btn-verde' href='#wk-mapa'>Ver el mapa de riesgo →</a>"
+        f"<a class='wk-btn wk-btn-vidrio' href='#wk-como'>Cómo funciona ↓</a></div>"
+        f"<p class='wk-vivo-txt'><span class='wk-vivo'></span>"
+        f"{'Demo: temporada seca de julio de 2024' if demo else 'Pronóstico GFS en vivo (hora de Lima)'}"
+        f" · 12 quebradas del Parque Nacional Huascarán</p></header>",
         unsafe_allow_html=True)
     if st.button("Ver la presentación", key="ver_video", icon=":material/play_arrow:",
                  help="Video de 5 minutos: el problema, el modelo y cómo se usa"):
@@ -724,7 +749,7 @@ with der:
                      width="stretch", height=470)
 
 with izq:
-    titulo("Mapa a 3 km", ceja="Dónde está el riesgo", ayuda_="Toca un punto de quebrada: el mapa se acerca y muestra su imagen "
+    titulo("Mapa a 3 km", ceja="Dónde está el riesgo", ancla="wk-mapa", ayuda_="Toca un punto de quebrada: el mapa se acerca y muestra su imagen "
            "satelital, sus datos y la acción sugerida. Pasa el cursor por una celda para ver sus valores.")
     capa = st.segmented_control("Qué muestra el mapa", list(CAPAS), default="Incendio",
                                 format_func=lambda c: f"{CAPAS[c][5]} {c}") or "Incendio"
@@ -785,7 +810,8 @@ with b:
     ct.altair_chart(g_t)
     crh.altair_chart(g_rh)
 
-with st.expander("Aporte del modelo de IA frente al GFS"):
+st.markdown("<span id='wk-como'></span>", unsafe_allow_html=True)
+with st.expander("Cómo funciona: aporte del modelo de IA frente al GFS"):
     st.markdown(
         "El GFS ve la cordillera en celdas de ~27 km: una sola celda mezcla nevados, quebradas y el valle. "
         "Nuestro modelo de IA, entrenado para imitar al modelo físico WRF, baja ese pronóstico a celdas de 3 km "
@@ -807,4 +833,7 @@ st.markdown(
     "<a href='https://commons.wikimedia.org/wiki/File:Laguna_Llanganuco_y_Que%C3%B1ual,_Huaraz-_Peru.jpg'>"
     "Laguna Llanganuco y Queñual</a>, Chasquido breve · "
     "<a href='https://creativecommons.org/licenses/by-sa/4.0/deed.es'>licencia</a>. "
-    "Tipografías Atkinson Hyperlegible y Bricolage Grotesque (SIL OFL).</p>", unsafe_allow_html=True)
+    "Tipografía Atkinson Hyperlegible (SIL OFL).</p>", unsafe_allow_html=True)
+st.markdown("<footer class='wk-pie'><span><b>Willakuy</b> · Hackathon IA PUCP 2026</span>"
+            "<span>Equipo: Alina Fernanda Castañeda Ramos · Gimena Anyeline Tenipuclla Flores</span></footer>",
+            unsafe_allow_html=True)

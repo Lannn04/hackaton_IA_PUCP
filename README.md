@@ -14,7 +14,7 @@ Willakuy («avisar», en quechua) convierte el pronóstico global GFS de ~27 km 
 | **Producto** | [link a la app desplegada] · o en local, ver abajo |
 | **Video pitch (≤ 5 min)** | [link al video] |
 | **Score Kaggle (público)** | [0.48x] |
-| **Equipo** | [Nombre 1] · [Nombre 2] · [Nombre 3] · [Nombre 4] |
+| **Equipo** | Alina Fernanda Castañeda Ramos · Gimena Anyeline Tenipuclla Flores |
 
 **Usuarios:** guardaparques del SERNANP y equipos de restauración de queñuales. Más detalle en [REPORTE_PRODUCTO.md](REPORTE_PRODUCTO.md).
 
