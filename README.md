@@ -66,7 +66,7 @@ El modelo final se reentrena con todos los datos y se guarda en `models/modelo.p
 
 ### Reproducir la submission
 
-`train/submission_notebook.ipynb` corre de principio a fin, en Kaggle con GPU (T4 o P100), en unos 45 a 60 minutos. Descarga la data de la competencia en `data/`, fija las semillas, valida, entrena el modelo final y genera `submission.csv` y `models/modelo.pt`. La corrida con sus salidas está en Kaggle: [link a la versión v3 del notebook].
+`train/submission_notebook.ipynb` corre de principio a fin, en Kaggle con GPU (T4 o P100), en unos 45 a 60 minutos. Descarga la data de la competencia en `data/`, fija las semillas, valida, entrena el modelo final y genera `submission.csv` y `models/modelo.pt`. Corrido así, reproduce el `submission.csv` y los pesos de este repositorio; la app da exactamente las mismas predicciones.
 
 ```bash
 pip install kaggle
