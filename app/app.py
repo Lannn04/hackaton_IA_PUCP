@@ -648,7 +648,7 @@ with st.container(key="wk_portada"):
         f"<header class='wk-hero'>"
         f"<video class='wk-hero-vid' src='{VIDEO_PORTADA}' poster='{FOTO_PORTADA}' autoplay muted loop playsinline "
         f"aria-hidden='true'></video>"
-        f"<p class='wk-ceja'><span class='wk-check'>✓</span>Downscaling con IA (27 km → 3 km) · Parque Nacional Huascarán</p>"
+        f"<p class='wk-ceja'><span class='wk-check'>✓</span>Para guardaparques y equipos de restauración del Parque Nacional Huascarán</p>"
         f"<h1>Alerta temprana e IA<span class='wk-sub'>para los queñuales</span></h1>"
         f"<p>Llevamos el pronóstico global a escala de quebrada (3 km) y lo cruzamos con el relieve, las pendientes y el "
         f"hábitat de <em>Polylepis</em> para avisar a tiempo de incendios, heladas y lluvia intensa en laderas.</p>"
