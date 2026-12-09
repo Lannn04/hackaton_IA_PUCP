@@ -12,7 +12,7 @@ Willakuy («avisar», en quechua) convierte el pronóstico global GFS de ~27 km 
 | | |
 |---|---|
 | **Producto** | [link a la app desplegada] · o en local, ver abajo |
-| **Video pitch (≤ 5 min)** | [link al video] |
+| **Video pitch (≤ 5 min)** | [https://youtu.be/rQsfbaTOXf0](https://youtu.be/rQsfbaTOXf0) |
 | **Score Kaggle (público)** | 0.48542 |
 | **Equipo** | Alina Fernanda Castañeda Ramos · Gimena Anyeline Tenipuclla Flores |
 
